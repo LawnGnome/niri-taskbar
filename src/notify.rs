@@ -7,10 +7,10 @@ use itertools::Itertools;
 use serde::{Deserialize, Deserializer};
 use waybar_cffi::gtk::glib::{self};
 use zbus::{
-    Connection, MatchRule, Message, MessageStream,
+    Connection, MatchRule, Message, MessageStream, Optional,
     fdo::MonitoringProxy,
     names::{InterfaceName, MemberName},
-    zvariant::{DeserializeDict, Optional, Type},
+    zvariant::{DeserializeDict, Type},
 };
 
 mod cache;
@@ -145,9 +145,9 @@ async fn monitor_dbus(tx: Sender<EnrichedNotification>) -> anyhow::Result<()> {
     proxy
         .become_monitor(
             &[MatchRule::builder()
-                .interface(INTERFACE)?
-                .member(METHOD)?
-                .build()],
+                .interface(INTERFACE)
+                .member(METHOD)
+                .build()?],
             0,
         )
         .await?;

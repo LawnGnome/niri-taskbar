@@ -100,9 +100,9 @@ async fn worker(rx: Receiver<Request>, expiry: Duration) -> anyhow::Result<()> {
         .become_monitor(
             &[MatchRule::builder()
                 .msg_type(Type::Signal)
-                .interface(DBUS_INTERFACE)?
-                .member("NameOwnerChanged")?
-                .build()],
+                .interface(DBUS_INTERFACE)
+                .member("NameOwnerChanged")
+                .build()?],
             0,
         )
         .await?;
