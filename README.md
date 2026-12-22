@@ -1,5 +1,10 @@
 # Niri Taskbar (for Waybar)
 
+> [!IMPORTANT]
+> I am not accepting issues or pull requests on this project. The code remains
+> available in case it's useful for someone else, but I won't be maintaining it
+> on any sort of schedule or for any needs other than my own, sorry.
+
 This provides a [Waybar][waybar] taskbar for [Niri][niri].
 
 The main shift from the builtin `wlr/taskbar` module is that windows are always
@@ -21,9 +26,6 @@ the AUR][aur].
 ### From source
 
 Users of other distributions and OSes will need to build from source.
-
-At the moment, this needs to built from source.
-distro, let me know and I'll update the README.)
 
 ### Requirements
 
