@@ -15,9 +15,6 @@ windows are ordered by creation time, at least as of Waybar 0.12.0).
 
 ## Installation
 
-If you package niri-taskbar for another distro/OS, please let me know and I'll
-update the README.
-
 ### Arch Linux
 
 @coreymwamba has kindly packaged this as [the `waybar-niri-taskbar` package in
