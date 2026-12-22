@@ -19,10 +19,10 @@ impl Cache {
     pub fn lookup(&self, id: &str) -> Option<PathBuf> {
         let mut cache = self.0.lock().expect("icon cache lock");
 
-        if !cache.contains_key(id) {
-            if let Some(path) = lookup(id) {
-                cache.insert(id.to_string(), path);
-            }
+        if !cache.contains_key(id)
+            && let Some(path) = lookup(id)
+        {
+            cache.insert(id.to_string(), path);
         }
 
         cache.get(id).cloned()
@@ -44,10 +44,10 @@ fn lookup(id: &str) -> Option<PathBuf> {
         ] {
             for suffix in ["", ".desktop"] {
                 let path = dir.join(format!("{prefix}{id}{suffix}"));
-                if let Some(info) = DesktopAppInfo::from_filename(&path) {
-                    if let Some(path) = info.icon_path() {
-                        return Some(path);
-                    }
+                if let Some(info) = DesktopAppInfo::from_filename(&path)
+                    && let Some(path) = info.icon_path()
+                {
+                    return Some(path);
                 }
             }
         }
@@ -57,10 +57,10 @@ fn lookup(id: &str) -> Option<PathBuf> {
     // the same startup_wm_class check here for now.
     let infos = DesktopAppInfo::search(id);
     for possible in infos.into_iter().flatten() {
-        if let Some(info) = DesktopAppInfo::new(&possible) {
-            if let Some(path) = info.icon_path() {
-                return Some(path);
-            }
+        if let Some(info) = DesktopAppInfo::new(&possible)
+            && let Some(path) = info.icon_path()
+        {
+            return Some(path);
         }
     }
 

@@ -182,10 +182,10 @@ impl Niri {
             .windows
             .values()
             .filter_map(|window| {
-                if let Some(ws_id) = window.workspace_id {
-                    if let Some(workspace) = self.workspaces.get(&ws_id) {
-                        return Some(WindowWorkspace { window, workspace });
-                    }
+                if let Some(ws_id) = window.workspace_id
+                    && let Some(workspace) = self.workspaces.get(&ws_id)
+                {
+                    return Some(WindowWorkspace { window, workspace });
                 }
                 None
             })

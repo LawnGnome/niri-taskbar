@@ -230,17 +230,17 @@ impl Instance {
                 if let Some(window) = pids.get(pid) {
                     // If the window is already focused, there isn't really much
                     // to do.
-                    if !window.is_focused {
-                        if let Some(button) = self.buttons.get(&window.id) {
-                            tracing::trace!(
-                                ?button,
-                                ?window,
-                                pid,
-                                "found matching window; setting urgent"
-                            );
-                            button.set_urgent();
-                            found = true;
-                        }
+                    if !window.is_focused
+                        && let Some(button) = self.buttons.get(&window.id)
+                    {
+                        tracing::trace!(
+                            ?button,
+                            ?window,
+                            pid,
+                            "found matching window; setting urgent"
+                        );
+                        button.set_urgent();
+                        found = true;
                     }
                 }
 
@@ -337,10 +337,10 @@ impl Instance {
                         ?window,
                         "toplevel match found via last element of app ID"
                     );
-                    if let Some(last) = app_id.split('.').next_back() {
-                        if last.to_lowercase() == mapped_last_lower {
-                            fuzzy.push(window.id);
-                        }
+                    if let Some(last) = app_id.split('.').next_back()
+                        && last.to_lowercase() == mapped_last_lower
+                    {
+                        fuzzy.push(window.id);
                     }
                 }
             }

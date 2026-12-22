@@ -101,20 +101,20 @@ impl Button {
         self.button.set_tooltip_text(title);
 
         // Apply any app styling rules.
-        if let Some(app_id) = &self.app_id {
-            if let Some(title) = title {
-                let config = self.state.config();
-                let context = self.button.style_context();
+        if let Some(app_id) = &self.app_id
+            && let Some(title) = title
+        {
+            let config = self.state.config();
+            let context = self.button.style_context();
 
-                // First, remove all the possible classes for this app.
-                for class in config.app_classes(app_id) {
-                    context.remove_class(class);
-                }
+            // First, remove all the possible classes for this app.
+            for class in config.app_classes(app_id) {
+                context.remove_class(class);
+            }
 
-                // Now add the classes that actually do match.
-                for class in config.app_matches(app_id, title) {
-                    context.add_class(class);
-                }
+            // Now add the classes that actually do match.
+            for class in config.app_matches(app_id, title) {
+                context.add_class(class);
             }
         }
     }

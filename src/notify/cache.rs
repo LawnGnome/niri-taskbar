@@ -158,18 +158,18 @@ async fn handle_zbus_message(
     dbus_proxy: &DBusProxy<'_>,
     message: zbus::Message,
 ) {
-    if let Some(message) = NameOwnerChanged::from_message(message) {
-        if let Ok(args) = message.args() {
-            if let Some(new_owner) = args.new_owner().as_ref() {
-                if let Ok(pid) = dbus_proxy
-                    .get_connection_unix_process_id(new_owner.clone().into())
-                    .await
-                {
-                    cache.insert(new_owner, Some(pid));
-                }
-            } else if let Some(old_owner) = args.old_owner.as_ref() {
-                cache.remove(old_owner);
+    if let Some(message) = NameOwnerChanged::from_message(message)
+        && let Ok(args) = message.args()
+    {
+        if let Some(new_owner) = args.new_owner().as_ref() {
+            if let Ok(pid) = dbus_proxy
+                .get_connection_unix_process_id(new_owner.clone().into())
+                .await
+            {
+                cache.insert(new_owner, Some(pid));
             }
+        } else if let Some(old_owner) = args.old_owner.as_ref() {
+            cache.remove(old_owner);
         }
     }
 }
@@ -179,11 +179,11 @@ async fn handle_message(cache: &mut Cache, dbus_proxy: &DBusProxy<'_>, message: 
         Request::Get { connection, result } => {
             if let Some(maybe_pid) = cache.get(&connection) {
                 let _ = result.send(maybe_pid);
-            } else if let Ok(name) = UniqueName::try_from(connection.as_str()) {
-                if let Ok(pid) = dbus_proxy.get_connection_unix_process_id(name.into()).await {
-                    cache.insert(connection, Some(pid));
-                    let _ = result.send(Some(pid));
-                }
+            } else if let Ok(name) = UniqueName::try_from(connection.as_str())
+                && let Ok(pid) = dbus_proxy.get_connection_unix_process_id(name.into()).await
+            {
+                cache.insert(connection, Some(pid));
+                let _ = result.send(Some(pid));
             }
         }
     }
