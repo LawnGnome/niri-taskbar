@@ -55,17 +55,13 @@ impl State {
         // yielded a window snapshot, and it's easier to defer it here than in the calling code.
         let mut delay = Some((tx, self.niri().workspace_stream()?));
 
-        Ok(async_stream::stream! {
-            while let Ok(event) = rx.recv().await {
-                if let Some((tx, stream)) = delay.take() {
-                    if let &Event::Workspaces(_) = &event {
-                        glib::spawn_future_local(workspace_stream(tx, stream));
-                    }
-                }
-
-                yield event;
+        Ok(rx.inspect(move |event| {
+            if let Some((tx, stream)) = delay.take()
+                && let Event::Workspaces(()) = event
+            {
+                glib::spawn_future_local(workspace_stream(tx, stream));
             }
-        })
+        }))
     }
 }
 

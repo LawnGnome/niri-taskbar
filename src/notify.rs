@@ -31,11 +31,7 @@ pub fn stream() -> impl Stream<Item = EnrichedNotification> {
         }
     });
 
-    async_stream::stream! {
-        while let Ok(notification) = rx.recv().await {
-            yield notification;
-        }
-    }
+    rx
 }
 
 /// A FDO notification with the PID of the connection that sent it, if

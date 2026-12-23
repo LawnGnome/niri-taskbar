@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use futures::Stream;
+use futures::{Stream, StreamExt};
 use niri_ipc::{Action, Event, Output, Reply, Request, Workspace, socket::Socket};
 pub use state::{Snapshot, Window};
 pub use window_stream::WindowStream;
@@ -45,20 +45,18 @@ impl Niri {
         let reply = socket.send(Request::EventStream).map_err(Error::NiriIpc)?;
         reply::typed!(Handled, reply)?;
 
-        let mut next = socket.read_events();
-        Ok(async_stream::stream! {
-            loop {
-                match next() {
-                    Ok(Event::WorkspacesChanged { workspaces }) => {
-                        yield workspaces;
-                    }
-                    Ok(_) => (),
+        Ok(
+            futures::stream::iter(EventIterator(socket.read_events())).filter_map(|result| async {
+                match result {
+                    Ok(Event::WorkspacesChanged { workspaces }) => Some(workspaces),
+                    Ok(_) => None,
                     Err(e) => {
                         tracing::error!(%e, "Niri IPC error reading from event stream");
+                        None
                     }
                 }
-            }
-        })
+            }),
+        )
     }
 }
 
@@ -74,4 +72,17 @@ fn request(request: Request) -> Result<Reply, Error> {
 #[tracing::instrument(level = "TRACE", err)]
 fn socket() -> Result<Socket, Error> {
     Socket::connect().map_err(Error::NiriIpc)
+}
+
+struct EventIterator<F>(F);
+
+impl<F> Iterator for EventIterator<F>
+where
+    F: FnMut() -> std::io::Result<Event>,
+{
+    type Item = std::io::Result<Event>;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        Some(self.0())
+    }
 }
