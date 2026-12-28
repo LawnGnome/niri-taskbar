@@ -21,8 +21,8 @@ linicon = "2.3.0"
 niri-ipc = ">=26.4.0, <26.5.0"
 regex = "1.13.2"
 serde = { version = "1.0.230", features = ["derive"] }
-thiserror = "2.0.21"
+thiserror = "2.0.27"
 tracing = "0.1.45"
 tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
 waybar-cffi = "0.1.1"
-zbus = "6.8.0"
+zbus = "6.9.0"
