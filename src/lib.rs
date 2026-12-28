@@ -1,5 +1,6 @@
 use std::{
     collections::{BTreeMap, BTreeSet, HashMap, btree_map::Entry},
+    fmt::Debug,
     sync::{Arc, LazyLock, Mutex},
 };
 
@@ -101,7 +102,7 @@ impl Instance {
     pub async fn task(&mut self) {
         // We have to build the output filter here, because until the Glib event loop has run the
         // container hasn't been realised, which means we can't figure out which output we're on.
-        let output_filter = Arc::new(Mutex::new(self.build_output_filter().await));
+        let output_filter = SharedOutputFilter::new(self.build_output_filter().await);
 
         let mut stream = match self.state.event_stream() {
             Ok(stream) => Box::pin(stream),
@@ -114,13 +115,17 @@ impl Instance {
             match event {
                 Event::Notification(notification) => self.process_notification(notification).await,
                 Event::WindowSnapshot(windows) => {
-                    self.process_window_snapshot(windows, output_filter.clone())
+                    // If the same output is unplugged and then replugged, we
+                    // don't always get a workspace change event, so we need to
+                    // rebuild the output filter here as well.
+                    output_filter.replace(self.build_output_filter().await);
+
+                    self.process_window_snapshot(windows, output_filter.get())
                         .await
                 }
                 Event::Workspaces(_) => {
                     // We're just using this as a signal that the outputs may have changed.
-                    let new_filter = self.build_output_filter().await;
-                    *output_filter.lock().expect("output filter lock") = new_filter;
+                    output_filter.replace(self.build_output_filter().await);
                 }
             }
         }
@@ -359,15 +364,14 @@ impl Instance {
     async fn process_window_snapshot(
         &mut self,
         windows: Snapshot,
-        filter: Arc<Mutex<output::Filter>>,
+        filter: impl AsRef<output::Filter> + Debug,
     ) {
         // We need to track which, if any, windows are no longer present.
         let mut omitted = self.buttons.keys().copied().collect::<BTreeSet<_>>();
 
-        for window in windows.iter().filter(|window| {
+        for window in windows.iter().filter(move |window| {
             filter
-                .lock()
-                .expect("output filter lock")
+                .as_ref()
                 .should_show(window.output().unwrap_or_default())
         }) {
             let button = match self.buttons.entry(window.id) {
@@ -426,5 +430,25 @@ impl<'a> PidWindowMap<'a> {
 
     fn get(&self, pid: i64) -> Option<&'a Window> {
         self.0.get(&pid).copied()
+    }
+}
+
+struct SharedOutputFilter(Mutex<Arc<output::Filter>>);
+
+impl SharedOutputFilter {
+    pub fn new(filter: output::Filter) -> Self {
+        Self(Mutex::new(Arc::new(filter)))
+    }
+
+    pub fn replace(&self, filter: output::Filter) -> Arc<output::Filter> {
+        let mut guard = self.0.lock().expect("lock output filter");
+        let old = guard.clone();
+        *guard = Arc::new(filter);
+
+        old
+    }
+
+    pub fn get(&self) -> Arc<output::Filter> {
+        self.0.lock().expect("lock output filter").clone()
     }
 }
