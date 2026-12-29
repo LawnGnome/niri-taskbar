@@ -13,7 +13,7 @@ crate-type = ["cdylib"]
 [dependencies]
 anyhow = "1.0.105"
 async-channel = "2.5.0"
-bitflags = "2.13.2"
+bitflags = "2.13.3"
 freedesktop-icons = "0.4.0"
 futures = "0.3.34"
 itertools = "0.16.0"
@@ -25,4 +25,4 @@ thiserror = "2.0.27"
 tracing = "0.1.45"
 tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
 waybar-cffi = "0.1.1"
-zbus = "6.9.0"
+zbus = "6.10.0"
